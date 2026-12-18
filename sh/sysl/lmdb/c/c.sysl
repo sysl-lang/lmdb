@@ -45,9 +45,12 @@ opaque struct Cursor
 // opposite of how nearly every other C library writes a counted buffer and the opposite of what a
 // reader who has just written five other bindings will type. Getting it backwards compiles, links,
 // and reads a length as a pointer. `tests.sysl` asserts both offsets.
+//
+// `data` is `*const u8` where the header's `mv_data` is `void *`: LMDB only reads a key or value it is
+// given, and what it hands back points into a read-only memory map. The layout is the same.
 struct Val
     size: usize
-    data: *u8
+    data: *const u8
 end Val
 
 // What `mdb_stat` reports about one database.
@@ -166,7 +169,7 @@ c const
 // ## The environment
 
 extern "mdb_env_create" env_create(env: **Env) -> int
-extern "mdb_env_open" env_open(env: *Env, path: *u8, flags: uint, mode: uint) -> int
+extern "mdb_env_open" env_open(env: *Env, path: *const u8, flags: uint, mode: uint) -> int
 extern "mdb_env_close" env_close(env: *Env) -> unit
 extern "mdb_env_set_mapsize" env_set_mapsize(env: *Env, size: usize) -> int
 extern "mdb_env_set_maxdbs" env_set_maxdbs(env: *Env, dbs: uint) -> int
@@ -176,7 +179,7 @@ extern "mdb_env_get_maxkeysize" env_get_maxkeysize(env: *Env) -> int
 extern "mdb_env_sync" env_sync(env: *Env, force: int) -> int
 extern "mdb_env_stat" env_stat(env: *Env, stat: *Stat) -> int
 extern "mdb_env_info" env_info(env: *Env, info: *EnvInfo) -> int
-extern "mdb_env_copy" env_copy(env: *Env, path: *u8) -> int
+extern "mdb_env_copy" env_copy(env: *Env, path: *const u8) -> int
 extern "mdb_reader_check" reader_check(env: *Env, dead: *int) -> int
 
 // ## Transactions
@@ -195,7 +198,7 @@ extern "mdb_txn_id" txn_id(txn: *Txn) -> usize
 // `name` is null for the environment's unnamed database, which is the one available when
 // `env_set_maxdbs` was never called.
 
-extern "mdb_dbi_open" dbi_open(txn: *Txn, name: *u8, flags: uint, dbi: *uint) -> int
+extern "mdb_dbi_open" dbi_open(txn: *Txn, name: *const u8, flags: uint, dbi: *uint) -> int
 extern "mdb_dbi_flags" dbi_flags(txn: *Txn, dbi: uint, flags: *uint) -> int
 extern "mdb_stat" stat(txn: *Txn, dbi: uint, stat: *Stat) -> int
 extern "mdb_drop" drop_db(txn: *Txn, dbi: uint, del: int) -> int
